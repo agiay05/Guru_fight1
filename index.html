@@ -39,6 +39,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 textarea{width:100%;min-height:110px;background:#0b0b0e;color:#fff;border:2px solid #3a3c46;border-radius:5px;padding:9px;font:.95rem/1.4 Consolas,monospace}
 .hint{color:var(--mu);font-size:.85rem;line-height:1.5}
 .ctr{text-align:center;margin:18px 0}
+#p4p{width:100%;border-collapse:collapse;font-size:.95rem}
+#p4p th{color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;text-align:left;padding:6px 8px;border-bottom:2px solid #3a3c46}
+#p4p td{padding:6px 8px;border-bottom:1px solid #2a2c34;vertical-align:middle}
+#p4p td:first-child{font-family:Impact,sans-serif;font-size:1.2rem;color:var(--gold);width:2.2em}
+#p4p tr.top td{background:#d9b44a14}
+#p4p,#p4p tr,#p4p th,#p4p td{background:transparent;text-align:left}#p4p td{white-space:nowrap}#p4p td.hide{white-space:normal}#p4p tr.top td{background:#d9b44a14}#p4p td:nth-child(5),#p4p th:nth-child(5){text-align:center;white-space:nowrap}#p4p .sc,#p4p th:last-child{text-align:right}
+#p4p .fn{display:flex;align-items:center;gap:8px;font-weight:800}
+#p4p .sc{font-weight:800;text-align:right}#p4p th:last-child{text-align:right}
+@media(max-width:560px){#p4p .hide{display:none}}
 /* broadcast scoreboard */
 .sb{display:grid;grid-template-columns:1fr 150px 1fr;gap:8px;margin-bottom:8px;align-items:stretch}
 .fb{background:linear-gradient(90deg,#000c,#0008);border-top:4px solid;padding:8px 12px;border-radius:4px}
@@ -160,6 +169,7 @@ th{background:#000;color:var(--gold);text-transform:uppercase;font-size:.85rem}
     <div class="hint" id="ust" style="text-align:center"></div>
   </div>
   <div class="ctr"><button class="go hd" id="go">Выйти в октагон</button><p class="hint" id="wins"></p></div>
+  <div class="pn" id="p4pbox"><div class="lbl" style="margin-top:0">P4P · рейтинг бойцов</div><div style="overflow-x:auto"><table id="p4p"></table></div><div class="hint" style="text-align:center;margin-top:6px">Очки = стартовый рейтинг + 3 за победу − 2 за поражение. Бои считаются автоматически.</div></div>
 </section>
 
 <section id="game" hidden>
@@ -181,19 +191,19 @@ th{background:#000;color:var(--gold);text-transform:uppercase;font-size:.85rem}
 <script>
 /* Вымышленные бойцы-архетипы (не реальные люди) */
 const F=[
-{n:'Борец',k:'Алан',c:'Дагестан',sp:'Вольная борьба и самбо',bio:'Вырос в горном ауле, с детства на ковре. Не даёт сопернику встать.',s:'#e2b38f',h:'#2a1c10',b:1,sh:'#b91c1c',d:'Тяжёлая рука: урон +3, но ошибка стоит 8 HP',u:'Бросок через бедро'},
-{n:'Нокаутёр',k:'Темирлан',c:'Ирландия',sp:'Бокс и ударная стойка',bio:'Бьёт первым и точно: один левый кросс решает бой.',s:'#f0cfb0',h:'#7a4a22',b:1,sh:'#15803d',d:'Молния: ответ быстрее 3 сек даёт +4 урона',u:'Левый кросс'},
-{n:'Каратист',k:'Артур',c:'Япония',sp:'Карате',bio:'Держит дистанцию и ломает ритм неожиданными ударами ногами.',s:'#e8c39e',h:'#111',sh:'#e5e5e5',d:'Критический удар: 25% шанс удвоить урон',u:'Вертушка'},
-{n:'Универсал',k:'Ислам',c:'Нигерия',sp:'Смешанные единоборства',bio:'Умеет всё: стойка, борьба и партер. Подстраивается под любого.',s:'#6b4128',h:'#111',sh:'#1d4ed8',d:'Заряд: спецприём копится быстрее',u:'Колено в прыжке'},
-{n:'Грэпплер',k:'Мухаммад',c:'Бразилия',sp:'Бразильское джиу-джитсу',bio:'Тащит бой в партер и душит. Терпеливый, как удав.',s:'#c98f62',h:'#2a1c10',sh:'#7c3aed',d:'Восстановление: +6 HP за верный ответ',u:'Удушающий'},
-{n:'Тайский боксёр',k:'Влад',c:'Таиланд',sp:'Муай-тай',bio:'Локти, колени и стальные голени. Подбородок не пробить.',s:'#d9a37a',h:'#111',sh:'#f59e0b',d:'Стальной подбородок: ошибки не отнимают HP',u:'Лоу-кик'},
-{n:'Самир Бациев',k:'Горец',dn:'Самир',c:'с кумыкских гор',sp:'Вольная борьба',bio:'Горец с кумыкских гор: упорный, терпеливый и никогда не сдаётся.',s:'#d6a47a',h:'#111',b:1,sh:'#0f766e',d:'Сила кумыкских гор: каждый 3-й верный ответ подряд бьёт ×2',u:'Горный обвал'},
-{n:'Дамир Тотоев',k:'Орёл',dn:'Дамир',c:'с осетинских гор',sp:'Вольная борьба',bio:'Парень с осетинских гор: быстрый, как орёл, и стойкий, как скала.',s:'#e0b08a',h:'#3a2a1a',sh:'#9a3412',d:'Дух осетинских гор: ошибка не сбрасывает серию',u:'Орлиный бросок'},
+{n:'Борец',k:'Боец 1',c:'Дагестан',sp:'Вольная борьба и самбо',bio:'Вырос в горном ауле, с детства на ковре. Не даёт сопернику встать.',s:'#e2b38f',h:'#2a1c10',b:1,sh:'#b91c1c',d:'Тяжёлая рука: урон +3, но ошибка стоит 8 HP',u:'Бросок через бедро'},
+{n:'Нокаутёр',k:'Боец 2',c:'Ирландия',sp:'Бокс и ударная стойка',bio:'Бьёт первым и точно: один левый кросс решает бой.',s:'#f0cfb0',h:'#7a4a22',b:1,sh:'#15803d',d:'Молния: ответ быстрее 3 сек даёт +4 урона',u:'Левый кросс'},
+{n:'Каратист',k:'Боец 3',c:'Япония',sp:'Карате',bio:'Держит дистанцию и ломает ритм неожиданными ударами ногами.',s:'#e8c39e',h:'#111',sh:'#e5e5e5',d:'Критический удар: 25% шанс удвоить урон',u:'Вертушка'},
+{n:'Универсал',k:'Боец 4',c:'Нигерия',sp:'Смешанные единоборства',bio:'Умеет всё: стойка, борьба и партер. Подстраивается под любого.',s:'#6b4128',h:'#111',sh:'#1d4ed8',d:'Заряд: спецприём копится быстрее',u:'Колено в прыжке'},
+{n:'Грэпплер',k:'Боец 5',c:'Бразилия',sp:'Бразильское джиу-джитсу',bio:'Тащит бой в партер и душит. Терпеливый, как удав.',s:'#c98f62',h:'#2a1c10',sh:'#7c3aed',d:'Восстановление: +6 HP за верный ответ',u:'Удушающий'},
+{n:'Тайский боксёр',k:'Боец 6',c:'Таиланд',sp:'Муай-тай',bio:'Локти, колени и стальные голени. Подбородок не пробить.',s:'#d9a37a',h:'#111',sh:'#f59e0b',d:'Стальной подбородок: ошибки не отнимают HP',u:'Лоу-кик'},
+{n:'Самир Бациев',k:'Горец',pap:1,dn:'Самир',c:'с кумыкских гор',sp:'Вольная борьба',bio:'Горец с кумыкских гор: упорный, терпеливый и никогда не сдаётся.',s:'#d6a47a',h:'#111',b:1,sh:'#0f766e',d:'Сила кумыкских гор: каждый 3-й верный ответ подряд бьёт ×2',u:'Горный обвал'},
+{n:'Дамир Тотоев',k:'Орёл',mt:1,dn:'Дамир',c:'с осетинских гор',sp:'Вольная борьба',bio:'Парень с осетинских гор: быстрый, как орёл, и стойкий, как скала.',s:'#e0b08a',h:'#3a2a1a',sh:'#9a3412',d:'Дух осетинских гор: ошибка не сбрасывает серию',u:'Орлиный бросок'},
 {n:'Нургали Гуру',k:'Босс',dn:'Нургали Гуру',boss:1,c:'ГЛАВНЫЙ БОСС',sp:'Все виды единоборств',bio:'Главный босс Guru_Fight. Сильнейший боец, которого мечтают победить все.',s:'#d9a37a',h:'#111',b:1,sh:'#b8860b',d:'Босс: 130 HP, урон +5, 25% крит, быстрая энергия, ошибки не отнимают HP',u:'Удар Гуру'}];
 const GC=['#e11d2e','#2563eb'],CN=['КРАСНЫЙ УГОЛ','СИНИЙ УГОЛ'];
 const K=[['KeyA','KeyS','KeyD','KeyF'],['KeyJ','KeyK','KeyL','Semicolon']],KL=[['A','S','D','F'],['J','K','L',';']],SPK={KeyE:0,KeyI:1};
-function fsvg(f,g){const k=f.s;return `<svg viewBox="0 0 150 200"><ellipse cx="72" cy="193" rx="46" ry="7" fill="#000a"/><g class="bd"><path d="M60 118L44 184" stroke="${k}" stroke-width="17" stroke-linecap="round"/><path d="M76 118L100 182" stroke="${k}" stroke-width="17" stroke-linecap="round"/><ellipse cx="42" cy="189" rx="13" ry="5" fill="${k}"/><ellipse cx="104" cy="187" rx="13" ry="5" fill="${k}"/><path d="M48 104H92L101 142L80 146L72 126L62 146L41 142Z" fill="${f.sh}"/><rect x="47" y="101" width="46" height="8" rx="3" fill="#fff"/><path d="M52 114L45 140" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M46 60Q70 50 94 60L88 106H54Z" fill="${k}"/><path d="M70 64V104M54 76Q70 86 86 76M60 90H80M61 98H79" stroke="#0004" stroke-width="2" fill="none"/><rect x="65" y="46" width="13" height="16" fill="${k}"/><path d="M54 66L49 92L70 72" stroke="${k}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="72" cy="36" r="15" fill="${k}"/><circle cx="62" cy="38" r="3.5" fill="${k}"/><path d="M57 34Q57 14 74 16Q89 18 87 32Q80 23 72 23Q62 23 57 34Z" fill="${f.h}"/>${f.b?`<path d="M60 40Q72 58 86 42Q84 50 73 52Q62 50 60 40Z" fill="${f.h}"/>`:''}<circle cx="79" cy="36" r="2" fill="#111"/><path d="M74 31L83 32" stroke="#111" stroke-width="2"/><circle cx="73" cy="70" r="11" fill="${g}" stroke="#111" stroke-width="2"/><g class="arm"><rect x="84" y="61" width="36" height="11" rx="5" fill="${k}"/><circle cx="124" cy="67" r="13" fill="${g}" stroke="#111" stroke-width="2"/><ellipse cx="120" cy="62" rx="4" ry="3" fill="#fff5"/></g></g></svg>`}
-const face=f=>`<svg viewBox="41 10 38 46" width="30" height="36"><circle cx="60" cy="38" r="17" fill="${f.s}"/><path d="M43 37Q60 8 77 37Q70 25 60 25Q50 25 43 37Z" fill="${f.h}"/><circle cx="54" cy="40" r="2" fill="#111"/><circle cx="66" cy="40" r="2" fill="#111"/></svg>`;
+function fsvg(f,g){const k=f.s;return `<svg viewBox="0 0 150 200">${f.mt?`<path d="M-8 196L20 78L42 120L74 14L108 120L130 70L158 196Z" fill="#5f7384" opacity=".75"/><path d="M74 14L55 58L66 52L74 62L83 51L93 58Z" fill="#fff" opacity=".9"/><path d="M20 78L8 104L18 98L25 106L33 99L38 106Z" fill="#fff" opacity=".85"/><path d="M130 70L118 96L128 90L135 98L143 91L148 98Z" fill="#fff" opacity=".85"/>`:''}${f.boss?`<circle cx="112" cy="42" r="17" fill="#f1e9b8" opacity=".4"/><g fill="#7d7f86" stroke="#44464c" stroke-width="2"><rect x="8" y="76" width="15" height="114"/><rect x="40" y="76" width="15" height="114"/><rect x="3" y="64" width="57" height="14" rx="2" fill="#8f9199"/><rect x="96" y="82" width="15" height="108"/><rect x="128" y="82" width="15" height="108"/><rect x="91" y="70" width="57" height="14" rx="2" fill="#8f9199"/><rect x="66" y="128" width="13" height="62" fill="#6c6e75"/></g><path d="M0 192Q40 182 75 190Q112 182 150 192V200H0Z" fill="#2f5a34" opacity=".8"/>`:''}<ellipse cx="72" cy="193" rx="46" ry="7" fill="#000a"/><g class="bd"><path d="M60 118L44 184" stroke="${k}" stroke-width="17" stroke-linecap="round"/><path d="M76 118L100 182" stroke="${k}" stroke-width="17" stroke-linecap="round"/><ellipse cx="42" cy="189" rx="13" ry="5" fill="${k}"/><ellipse cx="104" cy="187" rx="13" ry="5" fill="${k}"/><path d="M48 104H92L101 142L80 146L72 126L62 146L41 142Z" fill="${f.sh}"/><rect x="47" y="101" width="46" height="8" rx="3" fill="#fff"/><path d="M52 114L45 140" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M46 60Q70 50 94 60L88 106H54Z" fill="${k}"/><path d="M70 64V104M54 76Q70 86 86 76M60 90H80M61 98H79" stroke="#0004" stroke-width="2" fill="none"/><rect x="65" y="46" width="13" height="16" fill="${k}"/><path d="M54 66L49 92L70 72" stroke="${k}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="72" cy="36" r="15" fill="${k}"/><circle cx="62" cy="38" r="3.5" fill="${k}"/><path d="M57 34Q57 14 74 16Q89 18 87 32Q80 23 72 23Q62 23 57 34Z" fill="${f.h}"/>${f.pap?`<rect x="46" y="1" width="54" height="31" rx="15" fill="#fafafa" stroke="#9a9a9a" stroke-width="1.5"/><path d="M50 10Q54 5 58 10M60 7Q64 2 68 7M70 6Q74 1 78 6M80 7Q84 2 88 7M90 10Q94 5 97 11M50 18Q54 13 58 18M60 15Q64 10 68 15M70 14Q74 9 78 14M80 15Q84 10 88 15M90 18Q94 13 97 19M51 26Q55 21 59 26M62 23Q66 18 70 23M72 22Q76 17 80 22M82 23Q86 18 90 23M91 26Q95 22 98 27" stroke="#b5b5b5" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="46" y="27" width="54" height="5" rx="2.5" fill="#d8d8d8"/>`:''}${f.b?`<path d="M60 40Q72 58 86 42Q84 50 73 52Q62 50 60 40Z" fill="${f.h}"/>`:''}<circle cx="79" cy="36" r="2" fill="#111"/><path d="M74 31L83 32" stroke="#111" stroke-width="2"/><circle cx="73" cy="70" r="11" fill="${g}" stroke="#111" stroke-width="2"/><g class="arm"><rect x="84" y="61" width="36" height="11" rx="5" fill="${k}"/><circle cx="124" cy="67" r="13" fill="${g}" stroke="#111" stroke-width="2"/><ellipse cx="120" cy="62" rx="4" ry="3" fill="#fff5"/></g></g></svg>`}
+const face=f=>`<svg viewBox="41 10 38 46" width="30" height="36"><circle cx="60" cy="38" r="17" fill="${f.s}"/><path d="M43 37Q60 8 77 37Q70 25 60 25Q50 25 43 37Z" fill="${f.h}"/>${f.pap?`<rect x="39" y="9" width="42" height="22" rx="11" fill="#fafafa" stroke="#9a9a9a" stroke-width="1.5"/><rect x="39" y="26" width="42" height="5" rx="2.5" fill="#d8d8d8"/>`:''}<circle cx="54" cy="40" r="2" fill="#111"/><circle cx="66" cy="40" r="2" fill="#111"/></svg>`;
 const CAT={V:'Слова',G:'Грамматика',I:'Неправильные глаголы',S:'Синонимы и антонимы',U:'Мои вопросы'};
 const TTL={V:'Переведи на английский',G:'Выбери верный вариант',I:'Неправильные глаголы',S:'Синонимы и антонимы',U:'Свой вопрос'};
 const Q={
@@ -201,12 +211,15 @@ V:[["упрямый","stubborn","gentle","shy","lazy"],["достижение","
 G:[["She ___ to school every day.","goes","go","going","gone"],["He ___ TV when I called.","was watching","watched","watches","has watched"],["If it rains, we ___ at home.","will stay","would stay","stayed","stay will"],["I have lived here ___ 2019.","since","for","from","during"],["There isn't ___ milk.","any","some","a","many"],["She is ___ than her sister.","taller","tallest","more tall","tall"],["I'm interested ___ music.","in","on","at","of"],["He is afraid ___ dogs.","of","from","at","with"],["We ___ them since school.","have known","know","knew","are knowing"],["If I ___ rich, I'd buy a boat.","were","am","will be","would be"],["The book ___ by millions.","was read","read","is reading","has reading"],["I wish I ___ more time.","had","have","will have","would have"],["You ___ smoke here. It's forbidden.","mustn't","don't have to","needn't","shouldn't to"],["I look forward ___ you.","to seeing","to see","for seeing","seeing"],["I can't ___ this noise.","stand","stay","stick","step"]],
 I:[["Past of buy","bought","buyed","boughten","buy"],["Past of teach","taught","teached","tought","teaught"],["Participle of write","written","wrote","writed","writen"],["Participle of break","broken","broke","breaked","braken"],["Past of catch","caught","catched","cought","cutch"],["Participle of drive","driven","drove","drived","droven"],["Past of swim","swam","swum","swimmed","swom"],["Participle of forget","forgotten","forgot","forgetted","forgoten"],["Past of fly","flew","flown","flied","flyed"],["Past of think","thought","thinked","thoght","thaught"]],
 S:[["Synonym of huge","enormous","tiny","narrow","slight"],["Opposite of ancient","modern","old","rare","wise"],["Synonym of begin","start","finish","stop","delay"],["Opposite of generous","mean","kind","polite","rich"],["Synonym of quick","rapid","slow","steady","brief"],["Opposite of rough","smooth","hard","sharp","thick"],["Synonym of difficult","tough","simple","clear","mild"],["Synonym of buy","purchase","borrow","sell","owe"],["Opposite of accept","refuse","admit","allow","agree"]]};
-let S={nick:['','' ],ch:[0,1],rounds:3,cats:['V','G','I','S'],snd:true,uq:''};
+let S={nick:['','' ],ch:[6,7],rounds:3,cats:['V','G','I','S'],snd:true,uq:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('efn')||'{}'))}catch(e){}
 let W={};try{W=JSON.parse(localStorage.getItem('efn-w')||'{}')}catch(e){}
+let P={};try{P=JSON.parse(localStorage.getItem('efn-p')||'{}')}catch(e){}
+const BASE=[82,80,79,81,80,78,88,87,95];
 const $=id=>document.getElementById(id),sv=()=>{try{localStorage.setItem('efn',JSON.stringify(S))}catch(e){}};
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const show=id=>['setup','game','end'].forEach(s=>$(s).hidden=s!==id);
+const kk=f=>/^Боец \d$/.test(f.k)?'':' «'+f.k+'»';
 const nm=p=>(S.nick[p]||'').trim()||F[S.ch[p]].dn||F[S.ch[p]].k;
 /* звук */
 let AC;const ctx=()=>AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -231,17 +244,24 @@ function applyUQ(auto){const r=parseQ($('uq').value);UQ=r.q;S.uq=$('uq').value;
 /* меню */
 function grp(id,items,get,set){const b=$(id);b.innerHTML='';items.forEach(([v,t])=>{const x=document.createElement('button');x.textContent=t;x.className=get(v)?'on':'';x.onclick=()=>{set(v);sv();[...b.children].forEach(c=>c.classList.remove('on'));x.classList.add('on')};b.appendChild(x)})}
 function catUI(){const b=$('cats');b.innerHTML='';Object.keys(CAT).forEach(c=>{if(c==='U'&&!UQ.length)return;const x=document.createElement('button');x.textContent=CAT[c]+(c==='U'?' ('+UQ.length+')':'');x.className=S.cats.includes(c)?'on':'';x.onclick=()=>{if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(y=>y!==c)}else S.cats.push(c);x.className=S.cats.includes(c)?'on':'';sv()};b.appendChild(x)})}
+function p4p(){const t=$('p4p');if(!t)return;
+  const rows=F.map((f,i)=>{const r=P[i]||{w:0,l:0};return{i,f,w:r.w||0,l:r.l||0,pts:BASE[i]+3*(r.w||0)-2*(r.l||0)}}).sort((a,b)=>b.pts-a.pts||a.i-b.i);
+  t.innerHTML='<tr><th>#</th><th>Боец</th><th class="hide">Откуда</th><th class="hide">Стиль</th><th>В–П</th><th>Очки</th></tr>';
+  rows.forEach((r,k)=>{const tr=document.createElement('tr');if(k<3)tr.className='top';
+    const nmx=(r.f.boss?'👑 ':'')+(r.f.dn||r.f.k);
+    tr.innerHTML='<td>'+(k+1)+'</td><td><div class="fn">'+face(r.f)+'<span></span></div></td><td class="hide"></td><td class="hide"></td><td>'+r.w+'–'+r.l+'</td><td class="sc">'+r.pts+'</td>';
+    tr.querySelector('span').textContent=nmx;tr.children[2].textContent=r.f.c;tr.children[3].textContent=r.f.sp;t.appendChild(tr)})}
 function setupUI(){
   $('pcs').innerHTML='';
   [0,1].forEach(p=>{const d=document.createElement('div');d.className='pn pc';d.style.borderTopColor=GC[p];
     d.innerHTML=`<h3 class="hd" style="color:${GC[p]}">${CN[p]}</h3><input maxlength="16" placeholder="Имя бойца (впиши любое)"><div class="chs"></div><div class="desc"></div><div class="hint">Отвечай кликом по портрету своего бойца рядом с вариантом ответа.</div>`;
     const inp=d.querySelector('input');inp.value=S.nick[p];inp.oninput=()=>{S.nick[p]=inp.value;sv()};
     const box=d.querySelector('.chs'),ds=d.querySelector('.desc'),sd=()=>{const f=F[S.ch[p]];ds.innerHTML=`<b>${f.n}</b>, ${f.c}<br>🥋 База: ${f.sp}<br>📖 ${f.bio}<br>⭐ ${f.d}<br>⚡ Спецприём: ${f.u}`};
-    F.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=fsvg(f,GC[p])+(f.boss?'👑 ':'')+(f.dn||f.k);b.className=S.ch[p]===i?'on':'';b.onclick=()=>{S.ch[p]=i;[...box.children].forEach(x=>x.classList.toggle('on',x===b));sd();sv()};box.appendChild(b)});
+    [6,7,8,0,1,2,3,4,5].forEach(i=>{const f=F[i];const b=document.createElement('button');b.innerHTML=fsvg(f,GC[p])+(f.boss?'👑 ':'')+(f.dn||f.k);b.className=S.ch[p]===i?'on':'';b.onclick=()=>{S.ch[p]=i;[...box.children].forEach(x=>x.classList.toggle('on',x===b));sd();sv()};box.appendChild(b)});
     sd();$('pcs').appendChild(d)});
   if(![2,3,4].includes(S.rounds))S.rounds=3;grp('rds',[[2,'10 вопросов (2 раунда)'],[3,'15 вопросов (3 раунда)'],[4,'20 вопросов (4 раунда)']],v=>S.rounds===v,v=>S.rounds=v);
   $('uq').value=S.uq||'';applyUQ(true);
-  const w=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,5);$('wins').textContent=w.length?'Зал славы: '+w.map(([n,v])=>n+' — '+v).join(' · '):''}
+  const w=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,5);$('wins').textContent=w.length?'Зал славы: '+w.map(([n,v])=>n+' — '+v).join(' · '):'';p4p()}
 $('ufb').onclick=()=>$('uf').click();
 $('uf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('uq').value=r.result;applyUQ(false)};r.readAsText(f,'utf-8');e.target.value=''};
 $('uap').onclick=()=>applyUQ(false);
@@ -256,7 +276,7 @@ function start(){
   mkpool();cur=null;G.mx=[0,1].map(p=>S.ch[p]===8?130:100);G.hp=G.mx.slice();
   $('sb').innerHTML='';
   const bug=p=>{const f=F[S.ch[p]],d=document.createElement('div');d.className='fb';d.id='fb'+p;d.style.borderTopColor=GC[p];
-    d.innerHTML=`<div class="n"></div><div class="s">${f.n} «${f.k}»</div><div class="bar"><i style="background:${GC[p]}"></i><b></b></div><div class="bar en"><i></i></div><button>⚡ ${f.u}</button><div class="st"></div>`;
+    d.innerHTML=`<div class="n"></div><div class="s">${f.n}${kk(f)}</div><div class="bar"><i style="background:${GC[p]}"></i><b></b></div><div class="bar en"><i></i></div><button>⚡ ${f.u}</button><div class="st"></div>`;
     d.querySelector('.n').textContent=nm(p);d.querySelector('button').onclick=()=>special(p);return d};
   const c=document.createElement('div');c.className='cn';c.innerHTML='<div class="r" id="rn"></div><div class="t" id="qn"></div><div class="t" id="cl"></div>';
   $('sb').append(bug(0),c,bug(1));
@@ -264,7 +284,7 @@ function start(){
   $('qt').textContent='';$('qw').textContent='';$('opts').innerHTML='';$('msg').textContent='';$('vig').classList.remove('on');
   show('game');upd();
   const f0=F[S.ch[0]],f1=F[S.ch[1]];
-  const side=(p,f,cl)=>`<div class="${cl}">${fsvg(f,GC[p])}<b></b><small>${f.n} «${f.k}», ${f.c}</small><em>${f.d}</em></div>`;
+  const side=(p,f,cl)=>`<div class="${cl}">${fsvg(f,GC[p])}<b></b><small>${f.n}${kk(f)}, ${f.c}</small><em>${f.d}</em></div>`;
   const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="fc"><div class="top">Главный бой вечера · ${S.rounds*QPR} вопросов, ${S.rounds} раунда(ов)</div><div class="tape">${side(0,f0,'a')}<div class="v">VS</div>${side(1,f1,'b')}</div></div>`;
   o.querySelector('.a b').textContent=nm(0);o.querySelector('.b b').textContent=nm(1);
   o.querySelector('.a b').style.color=GC[0];o.querySelector('.b b').style.color='#6d9bff';
@@ -369,8 +389,9 @@ function finish(how,w){
   show('end');
   const s=Math.floor((Date.now()-G.t0)/1000);
   $('em').textContent=m;
-  if(w>=0){$('eav').innerHTML=fsvg(F[S.ch[w]],GC[w]);$('ew').textContent='🏆 '+nm(w)+' · '+F[S.ch[w]].n+' «'+F[S.ch[w]].k+'»'+(how==='ko'?' · раунд '+G.round+', '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'');
-    W[nm(w)]=(W[nm(w)]||0)+1;try{localStorage.setItem('efn-w',JSON.stringify(W))}catch(e){}crowd();sBell()}
+  if(w>=0){$('eav').innerHTML=fsvg(F[S.ch[w]],GC[w]);$('ew').textContent='🏆 '+nm(w)+' · '+F[S.ch[w]].n+kk(F[S.ch[w]])+(how==='ko'?' · раунд '+G.round+', '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'');
+    W[nm(w)]=(W[nm(w)]||0)+1;try{localStorage.setItem('efn-w',JSON.stringify(W))}catch(e){}
+    if(S.ch[0]!==S.ch[1]){const a=S.ch[w],b=S.ch[1-w];(P[a]=P[a]||{w:0,l:0}).w++;(P[b]=P[b]||{w:0,l:0}).l++;try{localStorage.setItem('efn-p',JSON.stringify(P))}catch(e){}}crowd();sBell()}
   else{$('eav').innerHTML='🤝';$('ew').textContent=''}
   const T=(el,rows)=>{el.innerHTML='';rows.forEach((r,i)=>{const tr=document.createElement('tr');r.forEach(c=>{const x=document.createElement(i===0?'th':'td');x.textContent=c;tr.appendChild(x)});el.appendChild(tr)})};
   const sc=[['Карточка судей',nm(0),nm(1)]];G.rdm.forEach((r,i)=>{const a=r[0]>r[1]?[10,9]:r[1]>r[0]?[9,10]:[10,10];sc.push(['Раунд '+(i+1),a[0],a[1]])});sc.push(['Итого',pts[0],pts[1]]);T($('sc'),sc);
