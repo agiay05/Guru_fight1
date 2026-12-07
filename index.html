@@ -426,7 +426,7 @@ details.dt[open]>summary{border-bottom:1px solid #2a2c34}
 
 <div class="vig" id="vig"></div>
 
-<button class="snd" id="snd">🔊</button>
+<button class="snd" id="snd">🔊</button><button class="snd" id="pz" style="right:58px" hidden>⏸</button>
 
 <main>
 
@@ -462,7 +462,7 @@ details.dt[open]>summary{border-bottom:1px solid #2a2c34}
 
     <div class="row" id="rst" hidden><button id="rsb"></button></div>
 
-    <details class="dt"><summary>🗑 Удалить созданного бойца</summary><div class="dtb"><p class="hint" style="margin-top:0">Удаляет бойца полностью: из списка бойцов и из P4P-рейтинга. Самир, Дамир и Нургали Гуру остаются всегда.</p><div id="mgl"></div></div></details>
+    <details class="dt"><summary>🗑 Удалить созданного бойца</summary><div class="dtb"><p class="hint" style="margin-top:0">Удаляет бойца полностью: из списка бойцов и из P4P-рейтинга. Самир и Нургали Гуру остаются всегда.</p><div id="mgl"></div></div></details>
 
     <details class="dt" id="cr"><summary>➕ Создать своего бойца</summary><div class="dtb">
 
@@ -496,10 +496,11 @@ details.dt[open]>summary{border-bottom:1px solid #2a2c34}
 
     <div class="cl" style="margin-top:0">Длина боя (по 5 вопросов в раунде)</div><div class="row" id="rds"></div>
 
-    <div class="cl">Место боя</div><div class="row" id="ven"></div><div class="vprev" id="vprev"></div><div class="row"><button id="ambb"></button></div>
+    <div class="cl">Время на ответ</div><div class="row" id="qts"></div><div class="row"><input type="number" id="qtc" min="3" max="600" placeholder="Своё время, сек (3–600)" style="width:230px;font:inherit;font-weight:800;padding:9px 11px;background:#0b0b0e;color:#fff;border:2px solid #3a3c46;border-radius:5px"></div><div class="cl">Место боя</div><div class="row" id="ven"></div><div class="vprev" id="vprev"></div><div class="row"><button id="ambb"></button></div>
 
     <div class="cl">Темы вопросов</div><div class="row" id="cats"></div>
 
+    <details class="dt"><summary>⌨ Горячие клавиши</summary><div class="dtb"><p class="hint" style="margin-top:0">Нажми на кнопку, затем на нужную клавишу. Esc — пауза в бою.</p><div id="kbs"></div><div class="row"><button id="kbr">Сбросить</button></div><div class="hint c" id="kbm"></div></div></details>
     <details class="dt"><summary>📂 Свои вопросы</summary><div class="dtb">
 
       <p class="hint" style="margin-top:0">Одна строка = один вопрос. Формат: <b>вопрос; верный ответ; неверный; неверный; неверный</b> (разделитель ; или | или Tab). Или просто пары <b>слово; перевод</b> (от 2 строк): неверные ответы подберутся сами. Строки с # игнорируются.</p>
@@ -622,8 +623,6 @@ const MAIN=[
 
 {id:'samir',n:'Самир Бациев',k:'Горец',pap:1,dn:'Самир',c:'с кумыкских гор',sp:'Вольная борьба',bio:'Горец с кумыкских гор: упорный, терпеливый и никогда не сдаётся.',s:'#d6a47a',h:'#111',b:1,sh:'#0f766e',d:'Сила кумыкских гор: каждый 3-й верный ответ подряд бьёт ×2',u:'Горный обвал',ab:'samir',base:88},
 
-{id:'damir',n:'Дамир Тотоев',k:'Орёл',mt:1,dn:'Дамир',c:'с осетинских гор',sp:'Вольная борьба',bio:'Парень с осетинских гор: быстрый, как орёл, и стойкий, как скала.',s:'#e0b08a',h:'#3a2a1a',sh:'#9a3412',d:'Дух осетинских гор: ошибка не сбрасывает серию',u:'Орлиный бросок',ab:'damir',base:87},
-
 {id:'guru',n:'Нургали Гуру',k:'Босс',dn:'Гуру',boss:1,c:'ГЛАВНЫЙ БОСС',sp:'Все виды единоборств',bio:'Главный босс Guru_Fight. Сильнейший боец, которого мечтают победить все.',s:'#d9a37a',h:'#111',b:1,sh:'#b8860b',d:'Босс: 130 HP, урон +5, 25% крит, быстрая энергия, ошибки не отнимают HP',u:'Удар Гуру',ab:'boss',base:95}];
 
 const mkC=o=>({id:o.id,custom:1,n:o.name,dn:o.name,k:'',c:'Свой боец',sp:ABL[o.ab].sp,bio:'Боец, созданный в Guru_Fight. Способность зависит от стиля боя.',s:o.s,h:o.h,b:o.b?1:0,sh:o.sh,d:ABL[o.ab].d,u:ABL[o.ab].u,ab:o.ab,base:80});
@@ -650,7 +649,9 @@ const fid=id=>F.find(f=>f.id===id)||F[0];
 
 const GC=['#e11d2e','#2563eb'],CN=['КРАСНЫЙ УГОЛ','СИНИЙ УГОЛ'];
 
-const K=[['KeyA','KeyS','KeyD','KeyF'],['KeyJ','KeyK','KeyL','Semicolon']],KL=[['A','S','D','F'],['J','K','L',';']],SPK={KeyE:0,KeyI:1};
+let K,KL,SPK;const DK={k:[['KeyA','KeyS','KeyD','KeyF'],['KeyJ','KeyK','KeyL','Semicolon']],sp:['KeyE','KeyI']};
+const kl=c=>({Semicolon:';',Comma:',',Period:'.',Slash:'/',Quote:"'",Space:'␣',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num'));
+function applyKeys(){K=S.keys.k;KL=K.map(a=>a.map(kl));SPK={};S.keys.sp.forEach((c,i)=>SPK[c]=i)}
 
 /* папаха: высокая меховая шапка с лохматым мехом и тканевым верхом */
 const PAP=(x,y,w,h)=>{const b=y+h,i0=w*.05,n=8,st=(w-2*i0)/n,k=4,o=w*.045,f=v=>v.toFixed(1);
@@ -688,6 +689,7 @@ let S={nick:['','' ],ch:['samir','damir'],mode:'duo',diff:2,tsize:4,tp:[],rounds
 
 try{Object.assign(S,JSON.parse(localStorage.getItem('efn')||'{}'))}catch(e){}
 
+{const k=S.keys;if(!(k&&Array.isArray(k.k)&&k.k.length==2&&k.k.every(a=>Array.isArray(a)&&a.length==4&&a.every(c=>typeof c==='string'))&&Array.isArray(k.sp)&&k.sp.length==2))S.keys=JSON.parse(JSON.stringify(DK));applyKeys()}
 let W={};try{W=JSON.parse(localStorage.getItem('efn-w')||'{}')}catch(e){}
 
 let P={};try{P=JSON.parse(localStorage.getItem('efn-p')||'{}')}catch(e){}
@@ -718,7 +720,7 @@ const $=id=>document.getElementById(id),sv=()=>{try{localStorage.setItem('efn',J
 
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
-const show=id=>{['setup','game','end','tour'].forEach(s=>$(s).hidden=s!==id);if(id==='setup'||id==='tour')stopAmb()};
+const show=id=>{$('pz').hidden=id!=='game';['setup','game','end','tour'].forEach(s=>$(s).hidden=s!==id);if(id==='setup'||id==='tour')stopAmb()};
 
 const kk=f=>f.k?' «'+f.k+'»':'';
 
@@ -982,7 +984,7 @@ function setupUI(){
 
   [0,1].forEach(p=>{const d=document.createElement('div');d.className='pn pc';d.style.borderTopColor=GC[p];
 
-    d.innerHTML=`<h3 class="hd" style="color:${GC[p]}">${CN[p]}</h3><div class="chs"></div><div class="desc"></div><div class="hint">Отвечай кликом по портрету своего бойца рядом с вариантом или клавишами (A S D F / J K L ;).</div>`;
+    d.innerHTML=`<h3 class="hd" style="color:${GC[p]}">${CN[p]}</h3><div class="chs"></div><div class="desc"></div><div class="hint">Отвечай кликом по портрету своего бойца рядом с вариантом или клавишами (${KL[0].join(' ')} / ${KL[1].join(' ')}).</div>`;
 
     S.nick[p]='';
 
@@ -996,9 +998,9 @@ function setupUI(){
 
     sd();$('pcs').appendChild(d)});
 
-  if(![2,3,4].includes(S.rounds))S.rounds=3;grp('ven',[...VEN.map(v=>[v.id,v.e+' '+v.n]),['r','🎲 Случайное']],v=>S.venue===v,v=>{S.venue=v;venPrev()});venPrev();(()=>{const ab=$('ambb'),t=()=>ab.textContent=S.amb===false?'🎶 Звук города: выкл':'🎶 Звук города: вкл';t();ab.onclick=()=>{S.amb=S.amb===false;sv();t()}})();grp('rds',[[2,'10 вопросов (2 раунда)'],[3,'15 вопросов (3 раунда)'],[4,'20 вопросов (4 раунда)']],v=>S.rounds===v,v=>S.rounds=v);
+  if(![2,3,4].includes(S.rounds))S.rounds=3;if(!(S.qt===0||(S.qt>=3&&S.qt<=600)))S.qt=12;grp('qts',[[8,'8 с'],[12,'12 с'],[20,'20 с'],[30,'30 с'],[60,'60 с'],[0,'Без лимита']],v=>S.qt===v,v=>{S.qt=v;$('qtc').value=''});{const i=$('qtc');i.value=[0,8,12,20,30,60].includes(S.qt)?'':S.qt;i.oninput=()=>{const v=parseInt(i.value);if(v>=3&&v<=600){S.qt=v;sv();[...$('qts').children].forEach(c=>c.classList.remove('on'))}}}grp('ven',[...VEN.map(v=>[v.id,v.e+' '+v.n]),['r','🎲 Случайное']],v=>S.venue===v,v=>{S.venue=v;venPrev()});venPrev();(()=>{const ab=$('ambb'),t=()=>ab.textContent=S.amb===false?'🎶 Звук города: выкл':'🎶 Звук города: вкл';t();ab.onclick=()=>{S.amb=S.amb===false;sv();t()}})();grp('rds',[[2,'10 вопросов (2 раунда)'],[3,'15 вопросов (3 раунда)'],[4,'20 вопросов (4 раунда)']],v=>S.rounds===v,v=>S.rounds=v);
 
-  $('uq').value=S.uq||'';applyUQ(true);crUI();modeGroups();beltUI();mgrUI();
+  $('uq').value=S.uq||'';applyUQ(true);crUI();modeGroups();beltUI();mgrUI();kbUI();
 
   p4p()}
 
@@ -1034,7 +1036,7 @@ function start(){
 
   const bug=p=>{const f=FF(p),d=document.createElement('div');d.className='fb';d.id='fb'+p;d.style.borderTopColor=GC[p];
 
-    d.innerHTML=`<div class="n"></div><div class="s">${sub(f)}</div><div class="bar"><i style="background:${GC[p]}"></i><b></b></div><div class="bar en"><i></i></div><button>⚡ ${f.u}${G.bot&&p===1?'':' <kbd>'+(p?'I':'E')+'</kbd>'}</button><div class="st"></div>`;
+    d.innerHTML=`<div class="n"></div><div class="s">${sub(f)}</div><div class="bar"><i style="background:${GC[p]}"></i><b></b></div><div class="bar en"><i></i></div><button>⚡ ${f.u}${G.bot&&p===1?'':' <kbd>'+kl(S.keys.sp[p])+'</kbd>'}</button><div class="st"></div>`;
 
     d.querySelector('.n').textContent=nm(p);const ub=d.querySelector('button');ub.onclick=()=>special(p);if(S.mode==='bot'&&p===1)ub.style.pointerEvents='none';return d};
 
@@ -1094,9 +1096,7 @@ function qview(c,t){let m;
 
   return['Выбери правильный ответ',t]}
 
-function next(){
-
-  if(G.over)return;
+function next(){if(G.over)return;if(G.paused){G.after=next;return}
 
   if(G.qi>=QPR){
 
@@ -1116,7 +1116,7 @@ function next(){
 
     [0,1].forEach(p=>{const b=d.children[p?2:0];b.innerHTML=face(FF(p))+'<span></span>'+(G.bot&&p===1?'':'<kbd>'+KL[p][i]+'</kbd>');b.querySelector('span').textContent=nm(p);b.title='Ответить за '+nm(p);b.onclick=()=>answer(p,i);if(G.bot&&p===1)b.style.pointerEvents='none'});$('opts').appendChild(d)});
 
-  $('msg').textContent=G.bot?'Нажми на бойца слева или клавиши A S D F':'Нажми на своего бойца или клавиши: красный A S D F, синий J K L ;';if(G.bot)botPlan(cur);upd()}
+  $('msg').textContent=G.bot?'Нажми на бойца слева или клавиши '+KL[0].join(' '):'Нажми на своего бойца или клавиши: красный '+KL[0].join(' ')+', синий '+KL[1].join(' ');if(G.bot)botPlan(cur);upd()}
 
 function upd(){
 
@@ -1162,7 +1162,7 @@ function hit(a,d,dmg,big){
 
 function answer(p,i,auto){
 
-  if(!G||G.over||!cur||cur.done||cur.lock[p])return;if(G.bot&&p===1&&!auto)return;
+  if(!G||G.over||!cur||cur.done||cur.lock[p]||G.paused)return;if(G.bot&&p===1&&!auto)return;
 
   if(G.frz[p]>Date.now()){beep(120,.1,'square',.06);return}
 
@@ -1206,7 +1206,7 @@ function reveal(t){cur.done=true;cur.opts.forEach((o,j)=>{if(o===cur.right)$('o'
 
 function special(p,auto){
 
-  if(!G||G.over||!cur||cur.done||G.en[p]<100||G.hp[p]<=0)return;if(G.bot&&p===1&&!auto)return;
+  if(!G||G.over||!cur||cur.done||G.en[p]<100||G.hp[p]<=0||G.paused)return;if(G.bot&&p===1&&!auto)return;
 
   const f=FF(p),o=1-p;G.en[p]=0;G.st[o]=0;
 
@@ -1234,11 +1234,11 @@ function endCheck(a,d){
 
 function tick(){
 
-  if(!G||!G.t0||G.over)return;const now=Date.now();
+  if(!G||!G.t0||G.over||G.paused)return;const now=Date.now();
 
   const s=Math.floor((now-G.t0)/1000);$('cl').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
-  if(cur&&!cur.done){const r=1-(now-cur.t)/12000;const rs=Math.ceil(12-(now-cur.t)/1000);if(rs<=3&&rs>0&&cur.lt!==rs){cur.lt=rs;sTick(rs)}$('tm').style.width=Math.max(0,r*100)+'%';$('tm').style.background=r<.3?'#e11d2e':'var(--gold)';if(r<=0){G.st=[0,0];sBuzz();reveal('Время вышло')}}
+  if(cur&&!cur.done&&!S.qt)$('tm').style.width='100%';if(cur&&!cur.done&&S.qt){const r=1-(now-cur.t)/(S.qt*1000);const rs=Math.ceil(S.qt-(now-cur.t)/1000);if(rs<=3&&rs>0&&cur.lt!==rs){cur.lt=rs;sTick(rs)}$('tm').style.width=Math.max(0,r*100)+'%';$('tm').style.background=r<.3?'#e11d2e':'var(--gold)';if(r<=0){G.st=[0,0];sBuzz();reveal('Время вышло')}}
 
   if(G.bot&&cur&&!cur.done&&G.en[1]>=100&&G.hp[1]>0&&Math.random()<[0,.015,.03,.06][S.diff||2])special(1,true);
 
@@ -1284,7 +1284,7 @@ function finish(how,w){stopAmb();
 
 document.addEventListener('keydown',e=>{
 
-  if($('game').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if($('game').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code==='Escape'){e.preventDefault();G&&G.paused?resume():pause();return}
 
   for(let p=0;p<2;p++){const i=K[p].indexOf(e.code);if(i>-1&&cur&&i<cur.opts.length){e.preventDefault();return answer(p,i)}}
 
@@ -1364,7 +1364,7 @@ function modeUI(){const m=S.mode;$('dfw').hidden=m!=='bot';$('tsw').hidden=m!=='
 
   $('go').textContent=m==='tour'?'Начать турнир':'Выйти в октагон';
 
-  $('modeh').textContent={duo:'Двое на одном экране. Красный отвечает клавишами A S D F (спецприём E), синий J K L ; (спецприём I).',bot:'Ты бьёшься против компьютера. Выбери бойца себе и сопернику. Пояс в этом режиме не разыгрывается.',tour:'Турнир на одном устройстве: у каждого игрока свой боец, бои идут по очереди (красный угол A S D F, синий J K L ;). Победитель забирает пояс P4P.'}[m];
+  $('modeh').textContent={duo:'Двое на одном экране. Красный отвечает клавишами '+KL[0].join(' ')+' (спецприём '+kl(S.keys.sp[0])+'), синий '+KL[1].join(' ')+' (спецприём '+kl(S.keys.sp[1])+').',bot:'Ты бьёшься против компьютера. Выбери бойца себе и сопернику. Пояс в этом режиме не разыгрывается.',tour:'Турнир на одном устройстве: у каждого игрока свой боец, бои идут по очереди (красный угол '+KL[0].join(' ')+', синий '+KL[1].join(' ')+'). Победитель забирает пояс P4P.'}[m];
 
   if(m==='tour')tplUI()}
 
@@ -1416,7 +1416,7 @@ function botPlan(c){
 
     if(!G||G.over||cur!==c||c.done||c.lock[1])return;
 
-    if(G.frz[1]>Date.now()){setTimeout(go,400);return}
+    if(G.paused||G.frz[1]>Date.now()){setTimeout(go,400);return}
 
     const right=c.opts.indexOf(c.right);let i=right;
 
@@ -1486,7 +1486,7 @@ function tourShow(){
 
     tn.innerHTML=side(m.a,'a')+'<div class="v">VS</div>'+side(m.b,'b');
 
-    [['a',m.a,'красный угол · A S D F'],['b',m.b,'синий угол · J K L ;']].forEach(([c,i,l])=>{const f=fid(T.pl[i].f);tn.querySelector('.'+c+' b').textContent=tpn(i);tn.querySelector('.'+c+' small').textContent=(f.dn||f.n)+' · '+l})}
+    [['a',m.a,'красный угол · '+KL[0].join(' ')],['b',m.b,'синий угол · '+KL[1].join(' ')]].forEach(([c,i,l])=>{const f=fid(T.pl[i].f);tn.querySelector('.'+c+' b').textContent=tpn(i);tn.querySelector('.'+c+' small').textContent=(f.dn||f.n)+' · '+l})}
 
   const b=$('tb');b.innerHTML='';
 
@@ -1528,7 +1528,7 @@ function doImport(d){
 
   if(!d||d.app!=='guru-fight'||d.v!==1)throw 0;
 
-  const col=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),MID=['samir','damir','guru'],okId=k=>/^[\w-]{1,24}$/.test(k)&&k!=='__proto__';
+  const col=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),MID=['samir','guru'],okId=k=>/^[\w-]{1,24}$/.test(k)&&k!=='__proto__';
 
   const cl=(Array.isArray(d.cl)?d.cl:[]).filter(o=>o&&typeof o.id==='string'&&okId(o.id)&&!MID.includes(o.id)&&typeof o.name==='string'&&o.name.trim()&&ABL[o.ab]&&col(o.s)&&col(o.h)&&col(o.sh)).map(o=>({id:o.id,name:o.name.trim().slice(0,16),ab:o.ab,s:o.s,h:o.h,sh:o.sh,b:o.b?1:0}));
 
@@ -1552,6 +1552,27 @@ function doImport(d){
 
 
 
+
+function pause(){if(!G||G.over||!G.t0||G.paused)return;G.paused=Date.now();
+const o=document.createElement('div');o.className='ov';o.id='pov';o.style.zIndex=70;
+o.innerHTML='<div class="pn askb"><div class="big" style="font-size:3rem">Пауза</div><div class="row" style="margin-top:14px"><button class="go hd ay">Продолжить</button><button class="an">В меню</button></div></div>';
+o.querySelector('.ay').onclick=resume;
+o.querySelector('.an').onclick=()=>{G.over=true;G.paused=0;clearInterval(timer);o.remove();$('menu').onclick()};
+document.body.appendChild(o)}
+function resume(){if(!G||!G.paused)return;const d=Date.now()-G.paused;G.paused=0;G.t0+=d;if(cur)cur.t+=d;G.frz=G.frz.map(x=>x?x+d:x);const p=$('pov');p&&p.remove();if(G.after){const f=G.after;G.after=null;f()}}
+$('pz').onclick=pause;
+let KC=null;
+function kbUI(){const b=$('kbs');b.innerHTML='';[0,1].forEach(p=>{const h=document.createElement('div');h.className='cl';h.style.color=GC[p];h.textContent=CN[p];b.appendChild(h);
+const w=document.createElement('div');w.className='row stb';w.style.justifyContent='flex-start';
+const mk=(lab,get,set)=>{const x=document.createElement('button'),t=()=>x.textContent=lab+': '+kl(get());t();x.onclick=()=>{KC={get,set,t};x.textContent=lab+': …';$('kbm').textContent='Нажми клавишу (Esc — отмена)'};w.appendChild(x)};
+[0,1,2,3].forEach(i=>mk('Ответ '+(i+1),()=>S.keys.k[p][i],c=>S.keys.k[p][i]=c));
+mk('Спецприём',()=>S.keys.sp[p],c=>S.keys.sp[p]=c);b.appendChild(w)})}
+window.addEventListener('keydown',e=>{if(!KC)return;e.preventDefault();e.stopImmediatePropagation();const c=e.code,m=$('kbm');
+if(c==='Escape'){KC.t();KC=null;m.textContent='';return}
+if(/^(Shift|Control|Alt|Meta)|^(Tab|Enter)$/.test(c)){m.textContent='Эту клавишу нельзя';return}
+if(c!==KC.get()&&S.keys.k.flat().concat(S.keys.sp).includes(c)){m.textContent='Клавиша уже занята';return}
+KC.set(c);KC=null;sv();applyKeys();setupUI();$('kbm').textContent='✅ Сохранено'},true);
+$('kbr').onclick=()=>{S.keys=JSON.parse(JSON.stringify(DK));sv();applyKeys();setupUI();$('kbm').textContent='Сброшено'};
 setupUI();
 
 </script>
